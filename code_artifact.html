@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>បញ្ជីកត់ត្រាភ្ញៀវចំណងដៃ - Wedding Gift Guestbook</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Font Kantumruy Pro for crisp Khmer typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Load QRCode.js for generating printable QR Codes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background-color: #fdfbf7;
+            color: #2d1a1e;
+        }
+        /* Subtle Cambodian traditional inspired pattern header */
+        .wedding-header {
+            background: linear-gradient(135deg, #6b1426 0%, #4a0d19 100%);
+            border-bottom: 4px solid #d4af37;
+        }
+        .gold-accent {
+            color: #d4af37;
+        }
+        .gold-border {
+            border-color: #e6d5a7;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f3ede0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="wedding-header text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <!-- Decorative Ring/Flower SVG Icon -->
+                    <div class="w-12 h-12 rounded-full bg-white/10 border border-[#d4af37] flex items-center justify-center shrink-0">
+                        <svg class="w-7 h-7 text-[#d4af37]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-bold tracking-wide text-[#f7e7b4]">បញ្ជីកត់ត្រាភ្ញៀវចំណងដៃ</h1>
+                        <p class="text-xs sm:text-sm text-rose-100/90 mt-0.5">ប្រព័ន្ធគ្រប់គ្រងបញ្ជីឈ្មោះ លេខស្រោមសំបុត្រ និងបូកសរុបប្រាក់ស្វ័យប្រវត្តិ</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="qrBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-[#d4af37]/60 text-[#f7e7b4] font-semibold text-sm shadow transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                        </svg>
+                        បង្កើត QR Code
+                    </button>
+                    <button id="settingsBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-medium text-sm transition cursor-pointer" title="ភ្ជាប់ Google Sheets">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        ភ្ជាប់ Sheets
+                    </button>
+                    <button id="exportCsvBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#d4af37] hover:bg-[#c19c2a] text-[#3a0a13] font-semibold text-sm shadow transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        ទាញយក CSV (Excel)
+                    </button>
+                    <button id="clearAllBtn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-rose-900/60 border border-white/25 text-white font-medium text-sm transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        សម្អាតទាំងអស់
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+        <!-- Summary Dashboard Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Guests -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border gold-border flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-stone-500">ភ្ញៀវសរុប</span>
+                    <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <p id="totalGuests" class="text-3xl font-bold text-[#4a0d19]">0</p>
+                    <p class="text-xs text-stone-400 mt-1">នាក់ (ស្រោមសំបុត្រ)</p>
+                </div>
+            </div>
+
+            <!-- Total USD -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border gold-border flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-stone-500">សរុបប្រាក់ដុល្លារ ($)</span>
+                    <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-base">$</span>
+                </div>
+                <div class="mt-3">
+                    <p id="totalUSD" class="text-3xl font-bold text-emerald-700">$0</p>
+                    <p id="countUSD" class="text-xs text-stone-400 mt-1">0 ស្រោមសំបុត្រ</p>
+                </div>
+            </div>
+
+            <!-- Total KHR -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border gold-border flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-stone-500">សរុបប្រាក់រៀល (៛)</span>
+                    <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center font-bold text-base">៛</span>
+                </div>
+                <div class="mt-3">
+                    <p id="totalKHR" class="text-3xl font-bold text-sky-700">0 ៛</p>
+                    <p id="countKHR" class="text-xs text-stone-400 mt-1">0 ស្រោមសំបុត្រ</p>
+                </div>
+            </div>
+
+            <!-- Side Breakdown -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border gold-border flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-stone-500">បែងចែកតាមខាង</span>
+                    <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </span>
+                </div>
+                <div class="mt-3 space-y-1.5 text-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 text-indigo-800 font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> កូនកំលោះ
+                        </span>
+                        <span id="groomStats" class="font-semibold text-stone-700">0 នាក់</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 text-rose-800 font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> កូនក្រមុំ
+                        </span>
+                        <span id="brideStats" class="font-semibold text-stone-700">0 នាក់</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Entry Form Card -->
+        <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border gold-border">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="formTitle" class="text-lg font-bold text-[#4a0d19] flex items-center gap-2">
+                    <span class="w-2 h-6 bg-[#d4af37] rounded-full"></span>
+                    បញ្ចូលព័ត៌មានភ្ញៀវថ្មី
+                </h2>
+                <button id="cancelEditBtn" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 transition cursor-pointer">
+                    បោះបង់ការកែប្រែ
+                </button>
+            </div>
+
+            <form id="guestForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+                <!-- Receipt No -->
+                <div class="lg:col-span-1">
+                    <label for="receiptNo" class="block text-xs font-semibold text-stone-600 mb-1.5">លេខស្រោមសំបុត្រ</label>
+                    <input type="text" id="receiptNo" required placeholder="#001"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] text-sm font-semibold text-[#4a0d19] bg-amber-50/40">
+                </div>
+
+                <!-- Guest Name -->
+                <div class="lg:col-span-2">
+                    <label for="guestName" class="block text-xs font-semibold text-stone-600 mb-1.5">ឈ្មោះភ្ញៀវ <span class="text-rose-600">*</span></label>
+                    <input type="text" id="guestName" required placeholder="ឧទាហរណ៍៖ លោក សុខ វិបុល និងភរិយា"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] text-sm">
+                </div>
+
+                <!-- Side -->
+                <div class="lg:col-span-1">
+                    <label for="guestSide" class="block text-xs font-semibold text-stone-600 mb-1.5">ខាងណា <span class="text-rose-600">*</span></label>
+                    <select id="guestSide" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] text-sm bg-white">
+                        <option value="groom">ខាងកូនកំលោះ</option>
+                        <option value="bride">ខាងកូនក្រមុំ</option>
+                    </select>
+                </div>
+
+                <!-- Amount & Currency -->
+                <div class="lg:col-span-2">
+                    <label for="guestAmount" class="block text-xs font-semibold text-stone-600 mb-1.5">ចំនួនទឹកប្រាក់ & រូបិយប័ណ្ណ <span class="text-rose-600">*</span></label>
+                    <div class="flex gap-2">
+                        <input type="number" id="guestAmount" required min="1" step="any" placeholder="ចំនួនទឹកប្រាក់"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] text-sm font-semibold">
+                        <select id="guestCurrency"
+                            class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] text-sm font-semibold bg-white">
+                            <option value="USD">USD ($)</option>
+                            <option value="KHR">KHR (៛)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Notes / Location -->
+                <div class="sm:col-span-2 lg:col-span-4">
+                    <label for="guestNotes" class="block text-xs font-semibold text-stone-600 mb-1.5">កំណត់ចំណាំ / អាសយដ្ឋាន (ស្រេចចិត្ត)</label>
+                    <input type="text" id="guestNotes" placeholder="ឧទាហរណ៍៖ សង្កាត់ស្លក្រាម, មិត្តរួមការងារ..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] text-sm">
+                </div>
+
+                <!-- Submit Button -->
+                <div class="sm:col-span-2 lg:col-span-2 flex items-end">
+                    <button type="submit" id="submitBtn"
+                        class="w-full py-2.5 px-5 rounded-xl bg-[#6b1426] hover:bg-[#520e1c] text-[#f7e7b4] font-semibold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        រក្សាទុកចំណងដៃ
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Search, Filter & Guest Table Card -->
+        <section class="bg-white rounded-2xl shadow-sm border gold-border overflow-hidden">
+            <!-- Toolbar -->
+            <div class="p-4 sm:p-5 border-b border-stone-100 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- Search Box -->
+                    <div class="relative w-full lg:w-96">
+                        <svg class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="ស្វែងរកឈ្មោះភ្ញៀវ លេខស្រោម ឬកំណត់ចំណាំ..."
+                            class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-sm">
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <!-- Side Filter Buttons -->
+                        <div class="inline-flex rounded-xl bg-stone-100 p-1" role="group">
+                            <button type="button" data-side-filter="all" class="side-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6b1426] text-white shadow-sm cursor-pointer">ទាំងអស់</button>
+                            <button type="button" data-side-filter="groom" class="side-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer">ខាងកូនកំលោះ</button>
+                            <button type="button" data-side-filter="bride" class="side-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer">ខាងកូនក្រមុំ</button>
+                        </div>
+
+                        <!-- Currency Filter Buttons -->
+                        <div class="inline-flex rounded-xl bg-stone-100 p-1" role="group">
+                            <button type="button" data-currency-filter="all" class="currency-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#d4af37] text-[#3a0a13] shadow-sm cursor-pointer">ទាំងអស់</button>
+                            <button type="button" data-currency-filter="USD" class="currency-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer">USD $</button>
+                            <button type="button" data-currency-filter="KHR" class="currency-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer">KHR ៛</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Wrapper -->
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left border-collapse min-w-[750px]">
+                    <thead>
+                        <tr class="bg-[#faf6ec] border-b border-stone-200 text-xs font-bold text-[#6b1426] uppercase tracking-wider">
+                            <th class="px-5 py-3.5 w-24">លេខស្រោម</th>
+                            <th class="px-5 py-3.5">ឈ្មោះភ្ញៀវ</th>
+                            <th class="px-5 py-3.5 w-36">ខាងណា</th>
+                            <th class="px-5 py-3.5 text-right w-40">ទឹកប្រាក់</th>
+                            <th class="px-5 py-3.5">កំណត់ចំណាំ / អាសយដ្ឋាន</th>
+                            <th class="px-5 py-3.5 w-36">ម៉ោងកត់ត្រា</th>
+                            <th class="px-5 py-3.5 text-center w-28">សកម្មភាព</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guestTableBody" class="divide-y divide-stone-100 text-sm">
+                        <!-- Dynamic rows rendered via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden py-12 px-4 text-center">
+                <div class="w-14 h-14 mx-auto rounded-full bg-amber-50 flex items-center justify-center text-[#d4af37] mb-3">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <p class="text-stone-600 font-medium">មិនមានទិន្នន័យភ្ញៀវត្រូវគ្នានឹងការស្វែងរកទេ</p>
+                <p class="text-xs text-stone-400 mt-1">សូមបញ្ចូលភ្ញៀវថ្មី ឬផ្លាស់ប្តូរពាក្យស្វែងរក</p>
+            </div>
+
+            <!-- Table Footer Info -->
+            <div class="px-5 py-3 bg-[#fdfbf7] border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-stone-500">
+                <span id="showingCount">បង្ហាញ 0 នាក់</span>
+                <span>ទិន្នន័យត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិក្នុង Browser (LocalStorage)</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- Custom Modal (For Duplicate Warning, Delete Confirm & Clear All Confirm) -->
+    <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border gold-border">
+            <h3 id="modalTitle" class="text-lg font-bold text-[#4a0d19] mb-2">ការជូនដំណឹង</h3>
+            <p id="modalMessage" class="text-sm text-stone-600 leading-relaxed mb-6"></p>
+            <div class="flex items-center justify-end gap-3">
+                <button id="modalCancelBtn" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium transition cursor-pointer">
+                    បោះបង់
+                </button>
+                <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl bg-[#6b1426] hover:bg-[#520e1c] text-white text-sm font-semibold transition cursor-pointer">
+                    យល់ព្រម
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border gold-border">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-[#4a0d19]">QR Code សម្រាប់ភ្ញៀវស្កេន</h3>
+                <button id="closeQrModalBtn" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs text-stone-500 mb-3">បញ្ចូល Link (URL) របស់ Google Form ឬ Web App របស់អ្នកដែលបានបង្ហោះរួច (Netlify / GitHub Pages) ដើម្បីបង្កើត QR Code ដាក់តាមតុ៖</p>
+            <div class="flex gap-2 mb-4">
+                <input type="url" id="qrUrlInput" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#d4af37]">
+                <button id="generateQrBtn" class="px-4 py-2 rounded-xl bg-[#6b1426] hover:bg-[#520e1c] text-[#f7e7b4] text-sm font-semibold shrink-0 cursor-pointer">បង្កើត</button>
+            </div>
+            <div class="flex flex-col items-center justify-center p-5 bg-[#fdfbf7] rounded-2xl border border-dashed border-[#d4af37]">
+                <div id="qrcodeContainer" class="bg-white p-3 rounded-xl shadow-sm"></div>
+                <p class="text-xs font-semibold text-[#4a0d19] mt-3">សូមស្កេនដើម្បីកត់ត្រាចំណងដៃ</p>
+            </div>
+            <div class="flex items-center justify-end gap-2 mt-4">
+                <button id="downloadQrBtn" class="px-4 py-2 rounded-xl bg-[#d4af37] hover:bg-[#c19c2a] text-[#3a0a13] text-sm font-semibold transition cursor-pointer">ទាញយករូប QR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Sheets Connection Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border gold-border">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-[#4a0d19]">ភ្ជាប់ជាមួយ Google Sheets</h3>
+                <button id="closeSettingsModalBtn" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs text-stone-600 leading-relaxed mb-3">
+                បិទភ្ជាប់ <b>Web App URL</b> ពី Google Apps Script នៅទីនេះ ដើម្បីឱ្យរាល់ពេលចុច «រក្សាទុកចំណងដៃ» ទិន្នន័យត្រូវបានផ្ញើចូល Google Sheets ដោយស្វ័យប្រវត្តិ (ទុកទទេប្រសិនបើប្រើតែ LocalStorage)។
+            </p>
+            <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#d4af37] mb-2">
+            <p id="syncStatusText" class="text-xs text-stone-400 mb-4"></p>
+            <div class="flex items-center justify-end gap-2">
+                <button id="saveSheetUrlBtn" class="px-4 py-2 rounded-xl bg-[#6b1426] hover:bg-[#520e1c] text-[#f7e7b4] text-sm font-semibold transition cursor-pointer">រក្សាទុកការភ្ជាប់</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-[#4a0d19] text-[#f7e7b4] text-sm font-medium shadow-lg border border-[#d4af37]/50 transition-all"></div>
+
+    <script>
+        // Storage Key
+        const STORAGE_KEY = 'khmer_wedding_guestbook_v1';
+        const SHEET_URL_KEY = 'khmer_wedding_sheet_url_v1';
+
+        // Sample Khmer data shown on first load if localStorage is empty
+        const sampleGuests = [
+            {
+                id: 'g1',
+                receiptNo: '#001',
+                name: 'លោក សុខ វិបុល និងភរិយា',
+                side: 'groom',
+                amount: 100,
+                currency: 'USD',
+                notes: 'សង្កាត់ស្លក្រាម - មិត្តរួមការងារ (ទិន្នន័យគំរូ)',
+                timestamp: new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' })
+            },
+            {
+                id: 'g2',
+                receiptNo: '#002',
+                name: 'អ្នកស្រី ចាន់ ម៉ាលី',
+                side: 'bride',
+                amount: 200000,
+                currency: 'KHR',
+                notes: 'សង្កាត់ស្វាយដង្គំ - បងប្អូនជីដូនមួយ (ទិន្នន័យគំរូ)',
+                timestamp: new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' })
+            },
+            {
+                id: 'g3',
+                receiptNo: '#003',
+                name: 'លោក ហេង រតនា',
+                side: 'groom',
+                amount: 50,
+                currency: 'USD',
+                notes: 'សាលាកំរើក - មិត្តភក្តិវិទ្យាល័យ (ទិន្នន័យគំរូ)',
+                timestamp: new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' })
+            },
+            {
+                id: 'g4',
+                receiptNo: '#004',
+                name: 'កញ្ញា កែវ ស្រីនិច្ច',
+                side: 'bride',
+                amount: 100000,
+                currency: 'KHR',
+                notes: 'ភ្នំពេញ - មិត្តរួមថ្នាក់ (ទិន្នន័យគំរូ)',
+                timestamp: new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' })
+            }
+        ];
+
+        // App State
+        let guests = [];
+        let sideFilter = 'all';
+        let currencyFilter = 'all';
+        let editingId = null;
+        let modalConfirmCallback = null;
+
+        // DOM Elements
+        const guestForm = document.getElementById('guestForm');
+        const formTitle = document.getElementById('formTitle');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        const receiptNoInput = document.getElementById('receiptNo');
+        const guestNameInput = document.getElementById('guestName');
+        const guestSideInput = document.getElementById('guestSide');
+        const guestAmountInput = document.getElementById('guestAmount');
+        const guestCurrencyInput = document.getElementById('guestCurrency');
+        const guestNotesInput = document.getElementById('guestNotes');
+
+        const searchInput = document.getElementById('searchInput');
+        const guestTableBody = document.getElementById('guestTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const showingCount = document.getElementById('showingCount');
+
+        // Summary Elements
+        const totalGuestsEl = document.getElementById('totalGuests');
+        const totalUSDEl = document.getElementById('totalUSD');
+        const countUSDEl = document.getElementById('countUSD');
+        const totalKHREl = document.getElementById('totalKHR');
+        const countKHREl = document.getElementById('countKHR');
+        const groomStatsEl = document.getElementById('groomStats');
+        const brideStatsEl = document.getElementById('brideStats');
+
+        // Modal Elements
+        const customModal = document.getElementById('customModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+        const toastEl = document.getElementById('toast');
+
+        // Utility: Show Toast Message
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toastEl.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Utility: Show Custom Modal (replaces alert/confirm)
+        function showConfirmModal(title, message, onConfirm, confirmText = 'យល់ព្រម') {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modalConfirmBtn.textContent = confirmText;
+            modalConfirmCallback = onConfirm;
+            customModal.classList.remove('hidden');
+            customModal.classList.add('flex');
+        }
+
+        function closeModal() {
+            customModal.classList.add('hidden');
+            customModal.classList.remove('flex');
+            modalConfirmCallback = null;
+        }
+
+        modalCancelBtn.addEventListener('click', closeModal);
+        modalConfirmBtn.addEventListener('click', () => {
+            if (typeof modalConfirmCallback === 'function') {
+                modalConfirmCallback();
+            }
+            closeModal();
+        });
+
+        // Load data from localStorage
+        function loadGuests() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw !== null) {
+                    guests = JSON.parse(raw);
+                } else {
+                    guests = [...sampleGuests];
+                    saveGuests();
+                }
+            } catch (e) {
+                console.error('Failed to load guests:', e);
+                guests = [];
+            }
+        }
+
+        // Save data to localStorage
+        function saveGuests() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(guests));
+            } catch (e) {
+                console.error('Failed to save guests:', e);
+            }
+        }
+
+        // Generate next receipt number (e.g. #005)
+        function generateNextReceiptNo() {
+            if (guests.length === 0) return '#001';
+            let maxNum = 0;
+            guests.forEach(g => {
+                const match = String(g.receiptNo || '').match(/\d+/);
+                if (match) {
+                    const n = parseInt(match[0], 10);
+                    if (n > maxNum) maxNum = n;
+                }
+            });
+            const next = maxNum + 1;
+            return '#' + String(next).padStart(3, '0');
+        }
+
+        // Format currency nicely
+        function formatAmount(amount, currency) {
+            const num = Number(amount) || 0;
+            if (currency === 'USD') {
+                return '$' + num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+            }
+            return num.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ៛';
+        }
+
+        // Render Summary Dashboard
+        function updateDashboard() {
+            let sumUSD = 0, cntUSD = 0;
+            let sumKHR = 0, cntKHR = 0;
+            let cntGroom = 0, cntBride = 0;
+
+            guests.forEach(g => {
+                const amt = Number(g.amount) || 0;
+                if (g.currency === 'USD') {
+                    sumUSD += amt;
+                    cntUSD++;
+                } else {
+                    sumKHR += amt;
+                    cntKHR++;
+                }
+                if (g.side === 'groom') cntGroom++;
+                else cntBride++;
+            });
+
+            totalGuestsEl.textContent = guests.length.toLocaleString('en-US');
+            totalUSDEl.textContent = formatAmount(sumUSD, 'USD');
+            countUSDEl.textContent = `${cntUSD} ស្រោមសំបុត្រ`;
+            totalKHREl.textContent = formatAmount(sumKHR, 'KHR');
+            countKHREl.textContent = `${cntKHR} ស្រោមសំបុត្រ`;
+            groomStatsEl.textContent = `${cntGroom} នាក់`;
+            brideStatsEl.textContent = `${cntBride} នាក់`;
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Render Guest Table with search & filters
+        function renderTable() {
+            const query = searchInput.value.trim().toLowerCase();
+
+            const filtered = guests.filter(g => {
+                if (sideFilter !== 'all' && g.side !== sideFilter) return false;
+                if (currencyFilter !== 'all' && g.currency !== currencyFilter) return false;
+                if (query) {
+                    const haystack = `${g.receiptNo} ${g.name} ${g.notes || ''}`.toLowerCase();
+                    if (!haystack.includes(query)) return false;
+                }
+                return true;
+            });
+
+            guestTableBody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filtered.forEach(g => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-amber-50/40 transition';
+
+                    const sideBadge = g.side === 'groom'
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">ខាងកូនកំលោះ</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">ខាងកូនក្រមុំ</span>`;
+
+                    const amountClass = g.currency === 'USD' ? 'text-emerald-700' : 'text-sky-700';
+
+                    tr.innerHTML = `
+                        <td class="px-5 py-3.5 font-semibold text-[#4a0d19] whitespace-nowrap">${escapeHtml(g.receiptNo)}</td>
+                        <td class="px-5 py-3.5 font-medium text-stone-800">${escapeHtml(g.name)}</td>
+                        <td class="px-5 py-3.5 whitespace-nowrap">${sideBadge}</td>
+                        <td class="px-5 py-3.5 text-right font-bold whitespace-nowrap ${amountClass}">${formatAmount(g.amount, g.currency)}</td>
+                        <td class="px-5 py-3.5 text-stone-500 text-xs">${escapeHtml(g.notes || '-')}</td>
+                        <td class="px-5 py-3.5 text-stone-400 text-xs whitespace-nowrap">${escapeHtml(g.timestamp || '')}</td>
+                        <td class="px-5 py-3.5 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="editGuest('${g.id}')" title="កែប្រែ" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-100 transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </button>
+                                <button onclick="confirmDeleteGuest('${g.id}')" title="លុប" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    guestTableBody.appendChild(tr);
+                });
+            }
+
+            showingCount.textContent = `បង្ហាញ ${filtered.length} / ${guests.length} នាក់`;
+        }
+
+        // Refresh UI
+        function renderAll() {
+            updateDashboard();
+            renderTable();
+            if (!editingId) {
+                receiptNoInput.value = generateNextReceiptNo();
+            }
+        }
+
+        // Save or Update Guest Record
+        function commitSaveGuest(entryData) {
+            if (editingId) {
+                const idx = guests.findIndex(g => g.id === editingId);
+                if (idx !== -1) {
+                    guests[idx] = { ...guests[idx], ...entryData };
+                }
+                showToast('បានកែប្រែព័ត៌មានភ្ញៀវរួចរាល់!');
+                resetForm();
+            } else {
+                const newEntry = {
+                    id: 'g_' + Date.now(),
+                    ...entryData,
+                    timestamp: new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' })
+                };
+                guests.unshift(newEntry);
+                sendToGoogleSheet(newEntry);
+                showToast('បានរក្សាទុកចំណងដៃរួចរាល់!');
+                guestForm.reset();
+                guestCurrencyInput.value = entryData.currency; // keep last used currency for faster entry
+                guestSideInput.value = entryData.side;
+            }
+            saveGuests();
+            renderAll();
+            guestNameInput.focus();
+        }
+
+        // Send new entry to Google Sheets via Apps Script Web App URL
+        async function sendToGoogleSheet(entry) {
+            const sheetUrl = localStorage.getItem(SHEET_URL_KEY);
+            if (!sheetUrl) return;
+            try {
+                await fetch(sheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(entry)
+                });
+                showToast('បានផ្ញើទិន្នន័យចូល Google Sheets ផងដែរ!');
+            } catch (err) {
+                console.error('Google Sheets sync error:', err);
+            }
+        }
+
+        // Handle Form Submit with Duplicate Name Check
+        guestForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const receiptNo = receiptNoInput.value.trim() || generateNextReceiptNo();
+            const name = guestNameInput.value.trim();
+            const side = guestSideInput.value;
+            const amount = parseFloat(guestAmountInput.value);
+            const currency = guestCurrencyInput.value;
+            const notes = guestNotesInput.value.trim();
+
+            if (!name || isNaN(amount) || amount <= 0) {
+                showToast('សូមបញ្ចូលឈ្មោះភ្ញៀវ និងចំនួនទឹកប្រាក់ឱ្យបានត្រឹមត្រូវ');
+                return;
+            }
+
+            const entryData = { receiptNo, name, side, amount, currency, notes };
+
+            // Check for duplicate or similar name (case-insensitive)
+            const normalizedName = name.toLowerCase();
+            const duplicate = guests.find(g => g.id !== editingId && g.name.trim().toLowerCase() === normalizedName);
+
+            if (duplicate) {
+                showConfirmModal(
+                    'រកឃើញឈ្មោះភ្ញៀវជាន់គ្នា!',
+                    `ឈ្មោះ "${duplicate.name}" មានរួចហើយនៅក្នុងបញ្ជី (លេខស្រោម ${duplicate.receiptNo}, ចំនួន ${formatAmount(duplicate.amount, duplicate.currency)})។ តើអ្នកពិតជាចង់បន្ថែមម្តងទៀតមែនទេ?`,
+                    () => commitSaveGuest(entryData),
+                    'បន្តរក្សាទុក'
+                );
+            } else {
+                commitSaveGuest(entryData);
+            }
+        });
+
+        // Edit Guest
+        window.editGuest = function(id) {
+            const g = guests.find(item => item.id === id);
+            if (!g) return;
+            editingId = id;
+            receiptNoInput.value = g.receiptNo;
+            guestNameInput.value = g.name;
+            guestSideInput.value = g.side;
+            guestAmountInput.value = g.amount;
+            guestCurrencyInput.value = g.currency;
+            guestNotesInput.value = g.notes || '';
+
+            formTitle.innerHTML = `<span class="w-2 h-6 bg-amber-500 rounded-full"></span> កែប្រែព័ត៌មានភ្ញៀវ (${escapeHtml(g.receiptNo)})`;
+            submitBtn.innerHTML = `រក្សាទុកការកែប្រែ`;
+            cancelEditBtn.classList.remove('hidden');
+            guestNameInput.focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Reset Form from Edit Mode
+        function resetForm() {
+            editingId = null;
+            guestForm.reset();
+            formTitle.innerHTML = `<span class="w-2 h-6 bg-[#d4af37] rounded-full"></span> បញ្ចូលព័ត៌មានភ្ញៀវថ្មី`;
+            submitBtn.innerHTML = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                រក្សាទុកចំណងដៃ
+            `;
+            cancelEditBtn.classList.add('hidden');
+            receiptNoInput.value = generateNextReceiptNo();
+        }
+
+        cancelEditBtn.addEventListener('click', resetForm);
+
+        // Delete Guest
+        window.confirmDeleteGuest = function(id) {
+            const g = guests.find(item => item.id === id);
+            if (!g) return;
+            showConfirmModal(
+                'បញ្ជាក់ការលុបទិន្នន័យ',
+                `តើអ្នកពិតជាចង់លុបឈ្មោះ "${g.name}" (${g.receiptNo}) ចេញពីបញ្ជីមែនទេ?`,
+                () => {
+                    guests = guests.filter(item => item.id !== id);
+                    if (editingId === id) resetForm();
+                    saveGuests();
+                    renderAll();
+                    showToast('បានលុបទិន្នន័យរួចរាល់!');
+                },
+                'លុបចេញ'
+            );
+        };
+
+        // Clear All Guests
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+            if (guests.length === 0) {
+                showToast('មិនមានទិន្នន័យសម្រាប់សម្អាតទេ');
+                return;
+            }
+            showConfirmModal(
+                'សម្អាតទិន្នន័យទាំងអស់?',
+                'សកម្មភាពនេះនឹងលុបឈ្មោះភ្ញៀវទាំងអស់ចេញពីបញ្ជី។ សូមប្រាកដថាអ្នកបានទាញយកឯកសារ CSV រក្សាទុករួចហើយ!',
+                () => {
+                    guests = [];
+                    resetForm();
+                    saveGuests();
+                    renderAll();
+                    showToast('បានសម្អាតបញ្ជីទាំងអស់រួចរាល់!');
+                },
+                'លុបទាំងអស់'
+            );
+        });
+
+        // Export to CSV with UTF-8 BOM (Proper Khmer rendering in Excel & Google Sheets)
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            if (guests.length === 0) {
+                showToast('មិនមានទិន្នន័យសម្រាប់ទាញយកទេ');
+                return;
+            }
+            const headers = ['លេខស្រោម', 'ឈ្មោះភ្ញៀវ', 'ខាងណា', 'ចំនួនទឹកប្រាក់', 'រូបិយប័ណ្ណ', 'កំណត់ចំណាំ', 'ម៉ោងកត់ត្រា'];
+            const rows = guests.map(g => [
+                `"${String(g.receiptNo).replace(/"/g, '""')}"`,
+                `"${String(g.name).replace(/"/g, '""')}"`,
+                `"${g.side === 'groom' ? 'ខាងកូនកំលោះ' : 'ខាងកូនក្រមុំ'}"`,
+                g.amount,
+                g.currency,
+                `"${String(g.notes || '').replace(/"/g, '""')}"`,
+                `"${String(g.timestamp || '').replace(/"/g, '""')}"`
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.setAttribute('href', url);
+            a.setAttribute('download', `wedding-guests-${dateStr}.csv`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('បានទាញយកឯកសារ CSV រួចរាល់!');
+        });
+
+        // Search Event
+        searchInput.addEventListener('input', renderTable);
+
+        // Side Filter Buttons
+        document.querySelectorAll('.side-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sideFilter = btn.dataset.sideFilter;
+                document.querySelectorAll('.side-filter-btn').forEach(b => {
+                    b.className = 'side-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer';
+                });
+                btn.className = 'side-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6b1426] text-white shadow-sm cursor-pointer';
+                renderTable();
+            });
+        });
+
+        // Currency Filter Buttons
+        document.querySelectorAll('.currency-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currencyFilter = btn.dataset.currencyFilter;
+                document.querySelectorAll('.currency-filter-btn').forEach(b => {
+                    b.className = 'currency-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer';
+                });
+                btn.className = 'currency-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#d4af37] text-[#3a0a13] shadow-sm cursor-pointer';
+                renderTable();
+            });
+        });
+
+        // QR Code Modal Logic
+        const qrModal = document.getElementById('qrModal');
+        const qrUrlInput = document.getElementById('qrUrlInput');
+        const qrcodeContainer = document.getElementById('qrcodeContainer');
+
+        function renderQRCode(urlText) {
+            qrcodeContainer.innerHTML = '';
+            const finalUrl = (urlText || window.location.href).trim();
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrcodeContainer, {
+                    text: finalUrl,
+                    width: 192,
+                    height: 192,
+                    colorDark: '#4a0d19',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+        }
+
+        document.getElementById('qrBtn').addEventListener('click', () => {
+            qrUrlInput.value = qrUrlInput.value || window.location.href;
+            renderQRCode(qrUrlInput.value);
+            qrModal.classList.remove('hidden');
+            qrModal.classList.add('flex');
+        });
+        document.getElementById('closeQrModalBtn').addEventListener('click', () => {
+            qrModal.classList.add('hidden');
+            qrModal.classList.remove('flex');
+        });
+        document.getElementById('generateQrBtn').addEventListener('click', () => {
+            renderQRCode(qrUrlInput.value);
+            showToast('បានបង្កើត QR Code ថ្មីរួចរាល់!');
+        });
+        document.getElementById('downloadQrBtn').addEventListener('click', () => {
+            const canvas = qrcodeContainer.querySelector('canvas');
+            const img = qrcodeContainer.querySelector('img');
+            const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+            if (!dataUrl) return;
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = 'wedding-guestbook-qr.png';
+            a.click();
+            showToast('បានទាញយករូប QR Code!');
+        });
+
+        // Google Sheets Settings Modal Logic
+        const settingsModal = document.getElementById('settingsModal');
+        const sheetUrlInput = document.getElementById('sheetUrlInput');
+        const syncStatusText = document.getElementById('syncStatusText');
+
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+            const savedUrl = localStorage.getItem(SHEET_URL_KEY) || '';
+            sheetUrlInput.value = savedUrl;
+            syncStatusText.textContent = savedUrl
+                ? 'ស្ថានភាព៖ បានភ្ជាប់ Google Sheets រួចរាល់ ✓'
+                : 'ស្ថានភាព៖ មិនទាន់បានភ្ជាប់ (រក្សាទុកតែក្នុង LocalStorage)';
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        });
+        document.getElementById('closeSettingsModalBtn').addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+        document.getElementById('saveSheetUrlBtn').addEventListener('click', () => {
+            const url = sheetUrlInput.value.trim();
+            if (url) {
+                localStorage.setItem(SHEET_URL_KEY, url);
+                showToast('បានរក្សាទុកការភ្ជាប់ Google Sheets!');
+            } else {
+                localStorage.removeItem(SHEET_URL_KEY);
+                showToast('បានផ្តាច់ Google Sheets រួចរាល់');
+            }
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+
+        // Initialize App
+        loadGuests();
+        renderAll();
+    </script>
+</body>
+</html>
